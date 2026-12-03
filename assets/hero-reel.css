@@ -1,0 +1,8 @@
+#hero .bg .crop:has(video[data-raw="true"]) video{width:100%;height:100%;left:0;top:0;object-fit:cover}
+#hero #reel-controls{z-index:3;max-width:380px;color:#fff;text-transform:none;letter-spacing:.02em}
+#reel-label{display:block;font-size:14px;line-height:1.5}
+.reel-buttons{display:flex;justify-content:flex-end;gap:8px;margin:8px 0}
+.reel-buttons button{border:1px solid #68686e;background:#101013cc;padding:8px 12px;cursor:pointer;font-size:12px}
+#reel-note{display:block;max-width:340px;font-size:10px;color:#bdbdc5}
+@media(max-width:850px){#hero #reel-controls{bottom:16px;left:var(--gut);right:var(--gut);max-width:none;text-align:left}.reel-buttons{justify-content:flex-start}#hero .in{padding-bottom:160px}#hero{min-height:800px}#reel-note{max-width:none}}
+#hero #reel-controls{display:block}.media:has(video[src="assets/grimoire-ultimate-groggy.mp4"]) .tagv,.media:has(video[src="assets/vr-sync-0200-0226.mp4"]) .tagv{position:static;display:block;padding:7px 10px;line-height:1.6}

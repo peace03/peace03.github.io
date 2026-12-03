@@ -253,6 +253,7 @@ ol.log li::before{content:"";position:absolute;left:-4px;top:8px;width:7px;heigh
   html{scroll-behavior:auto}.rv{opacity:1;transform:none}#embers{display:none}
 }
 </style>
+<link rel="stylesheet" href="assets/hero-reel.css">
 </head>
 <body>
 
@@ -265,16 +266,16 @@ ol.log li::before{content:"";position:absolute;left:-4px;top:8px;width:7px;heigh
 </nav>
 
 <section id="hero">
-  <div class="bg"><div class="crop"><video src="assets/boss.mp4" poster="assets/s_hero.jpg" autoplay muted loop playsinline></video></div></div>
+  <div class="bg"><div class="crop"><video id="hero-reel" src="assets/portal.mp4" poster="assets/s_portal.jpg" muted playsinline preload="metadata" aria-label="프로젝트 핵심 장면 모음"></video></div></div>
   <div class="shade"></div><canvas id="embers"></canvas><div class="scan"></div>
   <div class="in">
     <div class="m fade"><span class="r">//</span> Game Client Programmer · Unity · C#</div>
     <h1><span class="w"><span>윤평화</span></span></h1>
     <div class="slo fade">PLAY. BUILD. DEBUG.</div>
     <p class="fade">플레이어가 반응할 수 있는 전투를 만듭니다. 타이밍을 눈대중으로 맞추지 않고, 구조로 보장하는 Unity 클라이언트 개발자입니다.</p>
-    <div class="cta fade"><a class="btn p" href="gate-portfolio.html">프로젝트 탐험 ▶</a><a class="btn" href="#projects">프로젝트 보기</a><a class="btn" href="https://github.com/peace03" target="_blank" rel="noopener">GitHub</a><a class="btn" href="https://sedatus.tistory.com" target="_blank" rel="noopener">Blog</a></div>
+    <div class="cta fade"><a class="btn p" href="gate-portfolio.html">프로젝트 탐험 ▶</a><a class="btn" href="#projects">프로젝트 보기</a><a class="btn" href="index-technical.html">기술 상세</a><a class="btn" href="https://github.com/peace03" target="_blank" rel="noopener">GitHub</a><a class="btn" href="https://sedatus.tistory.com" target="_blank" rel="noopener">Blog</a></div>
   </div>
-  <div class="corner m fade">Now playing<br><span style="color:#fff">철과 묵 — Boss Arena</span><br>Scroll ↓</div>
+  <div class="corner m fade" id="reel-controls"><span id="reel-label">철과 묵 · 포탈 VFX</span><div class="reel-buttons"><button type="button" id="reel-toggle">재생</button><button type="button" id="reel-next">다음 장면 →</button></div><small id="reel-note">실제 프로젝트 영상 · 무음 재생</small></div>
 </section>
 
 <section id="about">
@@ -376,13 +377,14 @@ const P=[
         ['→ 다음 프로젝트','정적 규칙과 실시간 정보 분리',['자주 바뀌는 정보와 고정 규칙을 나눠 설계합니다.','팀 단위에서는 요청 문서를 주고받는 채널부터 정하고 시작합니다.']]]},
  log:[['10.01','스팀백(증기 게이지) 기능 구현'],['10.01','화승총 · 수류탄 구현'],['10.02','조준 연출 구현'],['10.11','빌드 v0.2 피드백 반영'],['10.17','개발 일지 정리, AI 워크플로우 회고'],['10.19','회의 반영 — 화승총·궁수 모델 교체, 조준 방향 처리'],['10.22','궁수 모델 교체, 적 AI NavMesh 적용'],['10.23','NavMesh 버그 수정, 피드백 반영'],['10.27','포탈 이펙트 제작, 혼천의 경량화'],['10.30','보스 씬 작업 — 깃발 바람, 증기 배출구'],['10.31','머리카락 셰이더, 보스 바닥'],['11.03','시연']]},
 
-{id:'grimoire',title:'Grimoire <i>:</i> Once Upon a Crime',name:'Grimoire',period:'2026.05 — 08',one:'3D 사이드뷰 보스전 액션 · 팀 13인',mark:'G',
+{id:'grimoire',title:'Grimoire <i>:</i> Once Upon a Crime',name:'Grimoire',period:'2026.05 — 08',one:'3D 사이드뷰 보스전 액션 · 팀 13인',img:'assets/grimoire-ultimate-groggy.jpg',pos:'42% center',
  ov:{
   lead:'동화 범죄물 세계관의 <b>3D 사이드뷰 액션</b>(보스전 중심). 프로그래밍 5인 팀에서 <b>보스 시스템 전체</b>와 <b>팀 공용 코어 4종</b>을 맡았습니다.',
   body:['보스 AI(FSM + 직접 구현한 Behaviour Tree), 공격 패턴, 패링·사전신호 판정, 그로기·격노, 히트스탑·불릿타임 시간 연출, 카메라 쉐이크를 설계·구현했습니다.','팀 5명이 함께 쓴 <b>EventBus · Bootstrapper · ServiceLocator · SoundManager</b>를 만들어 제공했고, Git 워크플로우도 직접 설계해 운영했습니다.','14주 동안 개발일지 51편에 실패한 가설과 보류한 판단까지 남겼습니다.'],
   roles:['Boss AI','FSM + Behaviour Tree','Parry / Telegraph','Time Control','EventBus','Git Workflow'],
   credit:'플레이어 조작·스킬, UI 전체, 일반 몬스터 AI, 세이브는 다른 팀원 담당입니다. 3D 모델·애니메이션·VFX 에셋은 그래픽 7인이 만들었고, 저는 재생 타이밍과 연동 로직을 구현했습니다.',
   links:[['https://github.com/peace03/Wongiok_Project','REPOSITORY ↗']],
+  video:'assets/grimoire-ultimate-groggy.mp4',poster:'assets/grimoire-ultimate-groggy.jpg',cap:'빨간 모자 보스전 · 궁극기 3회 패링 → 그로기 (입력 자동화 · 무음)',
   stats:[[14,' 주','Dev period (2026.05~08)'],[51,' 편','Dev log entries'],[36,'','Boss scripts'],[6,'','BT nodes built from scratch'],[4,'','Shared core modules'],['13',' 人','Team · Unity 6 URP']]},
  stages:[
   {t:'보스 AI — FSM + Behaviour Tree',s:'상태는 FSM, 판단은 직접 만든 행동 트리',
@@ -469,13 +471,13 @@ EventBus<HitStopEvent>.Publish(new HitStopEvent(HitStopFrame));`},
   credit:'상호작용 UI와 홈·플랫폼 씬은 다른 개발 팀원이, 3D 에셋은 그래픽 2인이 담당했습니다.',
   links:[['https://github.com/peace03/Sasinamu_VR','REPOSITORY ↗']],
   stats:[[33,' / 58','My commits / team total'],[35,' / 62','My scripts / team total'],[4,' 주','Dev period'],['4',' 人','Team (dev 2 · art 2)']],
-  video:'assets/vr_intro.mp4',poster:'assets/vr_intro.jpg',cap:'Station overview'},
+  drive:'1K-U-64wQ7QpAlbDUyQiv3LVkMwCpQIuH',driveCap:'SmartCity VR · 팀 시연 영상'},
  stages:[
   {t:'지하철 운행 루프',s:'도착 · 정차 · 출발 5단계 순환',img:'assets/vr_subway1.jpg',v:'assets/vr_subway1.mp4',raw:1,cap:'Subway cycle',
    d:'"언제"와 "어떻게"를 분리했습니다. 스케줄러가 사이클에 상태를 밀어 넣는 한 방향이라 배차 간격을 바꿔도 이동 로직은 손대지 않습니다.',
    li:['<code>SubwayCycle</code> — 5단계 상태 기계 (StandBy → Start → Arrive → CloseDoor → Leave)','<code>SubwayScheduler</code> — 배차 타이머 (간격 30초, 정차 10초)','월드를 굴리는 주체는 방장 하나 — 두 스크립트 모두 <code>IsMasterClient</code> 가드로 시작','도착 연출은 등속이 아니라 감속 — 가속한 속도를 Lerp의 t로 써서 목표에 가까울수록 느려지게','혼잡도 값 하나가 바닥 발광 · 조명 · 안내 텍스트 · 파티클에 동시에 반영'],
    g:['State Machine','Photon','VFX Graph']},
-  {t:'네트워크 — 상황마다 다른 동기화 수단',s:'상태 · 사건 · 스트림에 맞는 동기화 수단 선택',img:'assets/vr_doorA.jpg',v:'assets/vr_doorA.mp4',raw:1,cap:'Door sync · client A',
+  {t:'네트워크 — 상황마다 다른 동기화 수단',s:'상태 · 사건 · 스트림에 맞는 동기화 수단 선택',img:'assets/vr-sync-0200-0226.jpg',v:'assets/vr-sync-0200-0226.mp4',raw:1,cap:'팀 시연 원본 02:00–02:26 · 네트워크 동기화',
    d:'"동기화"는 하나의 기능이 아니었습니다. 매 프레임 흘려보낼 것, 한 번만 알릴 것, 나중에 들어온 사람도 알아야 할 것을 갈라 썼습니다.',
    li:['<b>Room CustomProperties</b> — 문 개폐·탑승 가능·승객 수 같은 <b>지속되는 상태</b>. 중간에 들어온 사람이 읽어서 맞춤','<b>IPunObservable</b> — HMD 머리와 양손 같은 <b>연속 스트림</b>. 한 패킷을 놓쳐도 다음 패킷이 덮음','<b>RPC</b> — 효과음 같은 <b>일회성 사건</b>','<b>PhotonTransformView</b> — 정형화된 트랜스폼. NPC 10개체는 Discrete로 낮춰 대역폭 절약','방장이 바뀌는 경우까지 처리 — 꺼져 있던 NavMeshAgent를 조건에 따라 다시 켬'],
    g:['Photon PUN2','CustomProperties','RPC']},
@@ -698,11 +700,11 @@ if(!RM){const cv=$('#embers'),x=cv.getContext('2d');let W,H,E=[];
     for(const p of E){p.y-=p.s;p.x+=Math.sin(t/900+p.w)*.0004;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
       x.globalAlpha=.25+.6*Math.abs(Math.sin(t/700+p.w));x.fillStyle=p.r>1.8?'#FF2D3D':'#b3202c';x.beginPath();x.arc(p.x*W,p.y*H,p.r,0,6.28);x.fill()}})(0)}
 
-/* ── 히어로 영상: 앞 1.5초(일시정지 메뉴)는 건너뜀 ── */
-{const v=$('#hero video');v.addEventListener('timeupdate',()=>{if(v.currentTime<1.5)v.currentTime=1.5})}
+
 
 /* ── 컨티뉴 카운트다운 ── */
 new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();let n=10;setInterval(()=>{$('#cd').textContent=n=n>0?n-1:10},1000)}).observe($('#contact'));
 </script>
+<script src="assets/hero-reel.js"></script>
 </body>
 </html>

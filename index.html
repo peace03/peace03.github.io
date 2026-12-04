@@ -110,6 +110,7 @@ nav a.m:hover{color:var(--red)}
 .tabs button:hover{color:#fff}
 .tabs button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
 #body.sw,#sdetail.sw{animation:sw .5s cubic-bezier(.2,.8,.2,1)}
+@media (pointer:fine) and (min-width:861px){#body{overflow-y:auto;scrollbar-width:thin}}
 @keyframes sw{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* 상세 팝업 */
@@ -608,7 +609,7 @@ function render(){const p=P[pi];
   history.replaceState(null,'','#'+p.id+(tab!=='overview'?'/'+tab+(tab==='stages'&&si>=0?'/'+(si+1):''):''));
   $('#ptitle').innerHTML=p.title;
   $('#tabs').innerHTML=TABS.filter(([t])=>has(p,t)).map(([t,l])=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${l}${t==='stages'?' · '+p.stages.length:t==='ts'?' · '+p.ts.cases.length:''}</button>`).join('');
-  const b=$('#body');b.innerHTML=VIEW[tab](p);b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw');
+  const b=$('#body');b.innerHTML=VIEW[tab](p);b.scrollTop=0;fit();b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw');
   crumb();if(tab==='stages'&&si>=0)stage(si);else if($('#dlg').open)$('#dlg').close();
   if(tab==='overview')b.querySelectorAll('[data-n]').forEach(count);
   play(b)}
@@ -658,7 +659,7 @@ function count(b){const n=+b.dataset.n,t0=performance.now();
 $('#proj').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),c=e.target.closest('[data-s]');
   if(t){tab=t.dataset.t;si=-1;render();
     // 탭이 화면 위에 붙어 있을 때는 새 내용의 처음으로 올려 줌
-    if($('#tabs').getBoundingClientRect().top<=60)toTop()}
+    if(desk())$('#proj').scrollIntoView({behavior:'instant'});else if($('#tabs').getBoundingClientRect().top<=60)toTop()}
   else if(c)stage(+c.dataset.s)});
 $('#pv').onclick=()=>pick(pi-1);$('#nx').onclick=()=>pick(pi+1);
 deck.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){pick(pi-1);e.preventDefault()}if(e.key==='ArrowRight'){pick(pi+1);e.preventDefault()}});
@@ -670,16 +671,24 @@ const toTop=()=>scrollTo({top:$('#body').getBoundingClientRect().top+scrollY-120
 let wl=0;deck.addEventListener('wheel',e=>{const c=e.target.closest('.card');if(!c||c.style.opacity==='0')return;
   const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX,k=pi+(d>0?1:-1);
   if(!d||k<0||k>=P.length)return;e.preventDefault();const n=performance.now();if(n<wl)return;wl=n+380;pick(k)},{passive:false});
-// 탭 내용 끝에서 더 내리면 다음 탭, 내용 처음에서 더 올리면 이전 탭으로 바뀜 (탭이 화면 위에 붙어 있을 때만)
-let ta=0,tl=0;addEventListener('wheel',e=>{if($('#dlg').open||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  const tb=$('#tabs').getBoundingClientRect(),bd=$('#body').getBoundingClientRect(),ts=TABS.map(x=>x[0]).filter(t=>has(P[pi],t)),i=ts.indexOf(tab),dn=e.deltaY>0;
-  if(tb.top>60||bd.bottom<tb.bottom){ta=0;return}
-  const edge=dn?bd.bottom<=innerHeight+2&&i<ts.length-1:bd.top>=tb.bottom-2&&i>0;
-  if(!edge){ta=0;return}
+// 데스크톱: 프로젝트 제목에서 화면을 멈추고, 그 상태에서 휠 아래 = 오른쪽 탭, 위 = 왼쪽 탭.
+// 탭 내용이 길면 내용 칸 안에서 먼저 스크롤되고, 끝에 닿으면 탭이 넘어감. 첫 탭 위·마지막 탭 아래는 페이지 스크롤로 풀림
+function desk(){return matchMedia('(pointer:fine) and (min-width:861px)').matches}
+function fit(){const b=$('#body');b.style.height='';if(!desk())return;
+  const off=b.getBoundingClientRect().top-$('#proj').getBoundingClientRect().top;b.style.height=Math.max(260,innerHeight-88-off-24)+'px'}
+addEventListener('resize',fit);
+let ta=0,tl=0;addEventListener('wheel',e=>{if(e.defaultPrevented||!desk()||$('#dlg').open||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  const d=e.deltaY,y=$('#proj').getBoundingClientRect().top-88;
+  const b=$('#body');
+  if(Math.abs(y)>2){ta=0;if(y>0&&y-d<0||y<0&&y-d>0){e.preventDefault();scrollTo({top:scrollY+y,behavior:'instant'})} // 제목 위치를 지나치려 하면 거기서 멈춤
+    else if(b.contains(e.target)){e.preventDefault();scrollBy({top:d,behavior:'instant'})}return} // 멈추기 전엔 내용 칸 대신 페이지가 움직임
+  const dn=d>0,room=dn?b.scrollHeight-b.clientHeight-b.scrollTop>1:b.scrollTop>0;
+  if(room){ta=0;if(!b.contains(e.target)){e.preventDefault();b.scrollTop+=d}return}
+  const ts=TABS.map(x=>x[0]).filter(t=>has(P[pi],t)),nx=ts.indexOf(tab)+(dn?1:-1);
+  if(nx<0||nx>=ts.length){ta=0;return}
   e.preventDefault();const n=performance.now();if(n<tl)return;
-  if(ta*e.deltaY<0)ta=0;ta+=e.deltaY;if(Math.abs(ta)<150)return; // 끝에 닿은 뒤 조금 더 굴려야 넘어감
-  ta=0;tl=n+700;tab=ts[i+(dn?1:-1)];si=-1;render();
-  if(dn)toTop();else{const b=$('#body').getBoundingClientRect();scrollTo({top:Math.max(b.bottom+scrollY-innerHeight,b.top+scrollY-120),behavior:'instant'})}},{passive:false});
+  if(ta*d<0)ta=0;ta+=d;if(Math.abs(ta)<90)return;
+  ta=0;tl=n+500;tab=ts[nx];si=-1;render();if(!dn)b.scrollTop=b.scrollHeight},{passive:false});
 
 /* ── 주소(#프로젝트/탭/스테이지번호)로 바로 열기 ── */
 function route(){const [id,t,s]=location.hash.slice(1).split('/'),k=P.findIndex(p=>p.id===(id==='hyunmu'?'cheolmuk':id));if(k<0)return false;pick(k,t,s?Math.max(0,+s-1):-1);return true}

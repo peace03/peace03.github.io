@@ -14,7 +14,7 @@
   --sans:'Pretendard',-apple-system,'Malgun Gothic',sans-serif;--disp:'Space Grotesk',var(--sans);--mono:'JetBrains Mono',Consolas,monospace;--serif:'Noto Serif KR',serif;
   --gut:clamp(20px,6vw,96px);--cw:clamp(170px,21vw,270px)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scrollbar-width:none}html::-webkit-scrollbar,#body::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
@@ -110,7 +110,7 @@ nav a.m:hover{color:var(--red)}
 .tabs button:hover{color:#fff}
 .tabs button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
 #body.sw,#sdetail.sw{animation:sw .5s cubic-bezier(.2,.8,.2,1)}
-@media (pointer:fine) and (min-width:861px){#body{overflow-y:auto;scrollbar-width:thin}}
+@media (pointer:fine) and (min-width:861px){#body{overflow-y:auto;scrollbar-width:none}}
 @keyframes sw{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* 상세 팝업 */
@@ -678,9 +678,10 @@ function fit(){const b=$('#body');b.style.height='';if(!desk())return;
   const off=b.getBoundingClientRect().top-$('#proj').getBoundingClientRect().top;b.style.height=Math.max(260,innerHeight-88-off-24)+'px'}
 addEventListener('resize',fit);
 let ta=0,tl=0;addEventListener('wheel',e=>{if(e.defaultPrevented||!desk()||$('#dlg').open||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  const d=e.deltaY,y=$('#proj').getBoundingClientRect().top-88;
+  const d=e.deltaY*(e.deltaMode===1?40:1),y=$('#proj').getBoundingClientRect().top-88;
   const b=$('#body');
-  if(Math.abs(y)>2){ta=0;if(y>0&&y-d<0||y<0&&y-d>0){e.preventDefault();scrollTo({top:scrollY+y,behavior:'instant'})} // 제목 위치를 지나치려 하면 거기서 멈춤
+  // 제목이 화면 안에 있으면 휠을 직접 처리해 제목 위치를 넘지 못하게 함 (브라우저의 부드러운 스크롤이 쌓여 지나쳐 버리는 것 방지)
+  if(Math.abs(y)>2){ta=0;if(d>0&&y>0&&y<innerHeight||d<0&&y<0&&y>-innerHeight){e.preventDefault();scrollBy({top:d>0?Math.min(d,y):Math.max(d,y),behavior:'instant'})}
     else if(b.contains(e.target)){e.preventDefault();scrollBy({top:d,behavior:'instant'})}return} // 멈추기 전엔 내용 칸 대신 페이지가 움직임
   const dn=d>0,room=dn?b.scrollHeight-b.clientHeight-b.scrollTop>1:b.scrollTop>0;
   if(room){ta=0;if(!b.contains(e.target)){e.preventDefault();b.scrollTop+=d}return}

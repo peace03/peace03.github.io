@@ -110,6 +110,8 @@ nav a.m:hover{color:var(--red)}
 .tabs button:hover{color:#fff}
 .tabs button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
 #body.sw,#sdetail.sw{animation:sw .5s cubic-bezier(.2,.8,.2,1)}
+.psec{scroll-margin-top:120px}.psec+.psec{margin-top:72px;padding-top:40px;border-top:1px solid var(--line)}
+.sech{margin-bottom:26px;font-size:13px}
 @keyframes sw{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* 상세 팝업 */
@@ -608,9 +610,9 @@ function render(){const p=P[pi];
   history.replaceState(null,'','#'+p.id+(tab!=='overview'?'/'+tab+(tab==='stages'&&si>=0?'/'+(si+1):''):''));
   $('#ptitle').innerHTML=p.title;
   $('#tabs').innerHTML=TABS.filter(([t])=>has(p,t)).map(([t,l])=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${l}${t==='stages'?' · '+p.stages.length:t==='ts'?' · '+p.ts.cases.length:''}</button>`).join('');
-  const b=$('#body');b.innerHTML=VIEW[tab](p);b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw');
+  const b=$('#body');b.innerHTML=TABS.filter(([t])=>has(p,t)).map(([t,l])=>`<section class="psec" id="sec-${t}">${t==='overview'?'':`<div class="m sech"><span class="r">■</span> ${l}</div>`}${VIEW[t](p)}</section>`).join('');b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw');
   crumb();if(tab==='stages'&&si>=0)stage(si);else if($('#dlg').open)$('#dlg').close();
-  if(tab==='overview')b.querySelectorAll('[data-n]').forEach(count);
+  b.querySelectorAll('[data-n]').forEach(count);
   play(b)}
 function crumb(){const p=P[pi],l=TABS.find(x=>x[0]===tab)[1];
   $('#crumb').innerHTML=`<span class="r">■</span> ${p.name} › <b>${l}</b>`+(tab==='stages'&&si>=0?` › <b>${pad(si)} ${p.stages[si].t}</b>`:'')}
@@ -656,15 +658,22 @@ function count(b){const n=+b.dataset.n,t0=performance.now();
 
 /* ── 입력 ── */
 $('#proj').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),c=e.target.closest('[data-s]');
-  if(t){tab=t.dataset.t;si=-1;render();
-    // 탭이 화면 위에 붙어 있을 때는 새 내용의 처음으로 올려 줌
-    if($('#tabs').getBoundingClientRect().top<=60)scrollTo({top:$('#body').getBoundingClientRect().top+scrollY-120,behavior:'instant'})}
+  if(t)$('#sec-'+t.dataset.t)?.scrollIntoView({behavior:RM?'auto':'smooth'})
   else if(c)stage(+c.dataset.s)});
 $('#pv').onclick=()=>pick(pi-1);$('#nx').onclick=()=>pick(pi+1);
 deck.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){pick(pi-1);e.preventDefault()}if(e.key==='ArrowRight'){pick(pi+1);e.preventDefault()}});
 let tx=null;deck.addEventListener('pointerdown',e=>tx=e.clientX);
 addEventListener('pointerup',e=>{if(tx===null)return;const d=e.clientX-tx;tx=null;if(Math.abs(d)>50)pick(pi+(d<0?1:-1))});
 addEventListener('resize',layout);
+// 휠: 카드 위에서 아래로 굴리면 다음(오른쪽), 위로 굴리면 이전 카드. 처음·끝에서는 페이지 스크롤로 넘김
+let wl=0;deck.addEventListener('wheel',e=>{const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX,k=pi+(d>0?1:-1);
+  if(!d||k<0||k>=P.length)return;e.preventDefault();const n=performance.now();if(n<wl)return;wl=n+380;pick(k)},{passive:false});
+// 스크롤 위치로 현재 구역(요약 → 만든 것 → 문제 해결/개발 기록)을 탭에 표시
+function spy(){const y=$('#tabs').getBoundingClientRect().bottom+80;let cur='overview';
+  document.querySelectorAll('#body .psec').forEach(e=>{if(e.getBoundingClientRect().top<=y)cur=e.id.slice(4)});
+  if(cur===tab)return;tab=cur;$('#tabs').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));crumb();
+  if(!$('#dlg').open)history.replaceState(null,'','#'+P[pi].id+(tab!=='overview'?'/'+tab:''))}
+let sq=0;addEventListener('scroll',()=>{if(!sq)sq=requestAnimationFrame(()=>{sq=0;spy()})},{passive:true});
 
 /* ── 주소(#프로젝트/탭/스테이지번호)로 바로 열기 ── */
 function route(){const [id,t,s]=location.hash.slice(1).split('/'),k=P.findIndex(p=>p.id===(id==='hyunmu'?'cheolmuk':id));if(k<0)return false;pick(k,t,s?Math.max(0,+s-1):-1);return true}
@@ -673,7 +682,7 @@ const deep=route();if(!deep){const h=location.hash;pick(0);if(h)history.replaceS
 
 /* ── 부팅 ── */
 (()=>{const b=$('#boot'),lines=['> INIT CLIENT','> LOAD ASSETS','> COMPILE SHADERS'];let p=0;
-  const end=()=>{if(b.classList.contains('done'))return;b.classList.add('done');document.body.classList.add('ready');clearInterval(t);if(deep)$('#proj').scrollIntoView({behavior:'instant'})};
+  const end=()=>{if(b.classList.contains('done'))return;b.classList.add('done');document.body.classList.add('ready');clearInterval(t);if(deep)($('#sec-'+tab)||$('#proj')).scrollIntoView({behavior:'instant'})};
   const t0=performance.now(); // 경과 시간 기준: 탭이 백그라운드라 타이머가 느려져도 1초 안에 끝남
   const t=setInterval(()=>{p=Math.min(100,(performance.now()-t0)/(RM?.1:9));$('#bootn').textContent=p|0;$('#bootbar').style.width=p+'%';
     $('#bootlog').innerHTML=lines.map((l,i)=>l+' '+'.'.repeat(18-l.length)+' '+(p>(i+1)*33?'<span class="r">OK</span>':p>i*33?(p|0)+'%':'')).join('\n');

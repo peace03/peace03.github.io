@@ -681,19 +681,24 @@ function desk(){return matchMedia('(pointer:fine) and (min-width:861px)').matche
 function fit(){const b=$('#body');b.style.height='';if(!desk())return;
   const off=b.getBoundingClientRect().top-$('#proj').getBoundingClientRect().top;b.style.height=Math.max(260,innerHeight-88-off-24)+'px'}
 addEventListener('resize',fit);
-let ta=0,tl=0;addEventListener('wheel',e=>{if(e.defaultPrevented||!desk()||$('#dlg').open||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+// 속도 조절: 탭 전환은 최소 0.9초 간격. 제목에서 멈춘 직후·내용을 스크롤한 직후·자세히 보기를 연 직후 1초는 탭이 넘어가지 않고,
+// 그 뒤에도 끝에서 휠을 몇 칸(250px) 더 굴려야 넘어감. 막힌 동안 들어온 휠은 버림
+const SWITCH_GAP=900,HOLD=1000,PUSH=250;
+let ta=0,tl=0;const hold=ms=>{tl=Math.max(tl,performance.now()+ms);ta=0};
+$('#proj').addEventListener('toggle',()=>hold(HOLD),true);
+addEventListener('wheel',e=>{if(e.defaultPrevented||!desk()||$('#dlg').open||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
   const d=e.deltaY*(e.deltaMode===1?40:1),y=$('#proj').getBoundingClientRect().top-88;
   const b=$('#body');
   // 제목이 화면 안에 있으면 휠을 직접 처리해 제목 위치를 넘지 못하게 함 (브라우저의 부드러운 스크롤이 쌓여 지나쳐 버리는 것 방지)
-  if(Math.abs(y)>2){ta=0;if(d>0&&y>0&&y<innerHeight||d<0&&y<0&&y>-innerHeight){e.preventDefault();scrollBy({top:d>0?Math.min(d,y):Math.max(d,y),behavior:'instant'})}
+  if(Math.abs(y)>2){ta=0;if(d>0&&y>0&&y<innerHeight||d<0&&y<0&&y>-innerHeight){e.preventDefault();scrollBy({top:d>0?Math.min(d,y):Math.max(d,y),behavior:'instant'});if(Math.abs(y)<=Math.abs(d))hold(HOLD)}
     else if(b.contains(e.target)){e.preventDefault();scrollBy({top:d,behavior:'instant'})}return} // 멈추기 전엔 내용 칸 대신 페이지가 움직임
   const dn=d>0,room=dn?b.scrollHeight-b.clientHeight-b.scrollTop>1:b.scrollTop>0;
-  if(room){ta=0;if(!b.contains(e.target)){e.preventDefault();b.scrollTop+=d}return}
+  if(room){hold(HOLD);if(!b.contains(e.target)){e.preventDefault();b.scrollTop+=d}return}
   const ts=TABS.map(x=>x[0]).filter(t=>has(P[pi],t)),nx=ts.indexOf(tab)+(dn?1:-1);
   if(nx<0||nx>=ts.length){ta=0;return}
-  e.preventDefault();const n=performance.now();if(n<tl)return;
-  if(ta*d<0)ta=0;ta+=d;if(Math.abs(ta)<90)return;
-  ta=0;tl=n+500;tab=ts[nx];si=-1;render();if(!dn)b.scrollTop=b.scrollHeight},{passive:false});
+  e.preventDefault();const n=performance.now();if(n<tl){ta=0;return}
+  if(ta*d<0)ta=0;ta+=d;if(Math.abs(ta)<PUSH)return;
+  ta=0;tl=n+SWITCH_GAP;tab=ts[nx];si=-1;render();if(!dn)b.scrollTop=b.scrollHeight},{passive:false});
 
 /* ── 주소(#프로젝트/탭/스테이지번호)로 바로 열기 ── */
 function route(){const [id,t,s]=location.hash.slice(1).split('/'),k=P.findIndex(p=>p.id===(id==='hyunmu'?'cheolmuk':id));if(k<0)return false;pick(k,t,s?Math.max(0,+s-1):-1);return true}

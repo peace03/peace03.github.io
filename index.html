@@ -114,7 +114,7 @@ nav a.m:hover{color:var(--red)}
 @keyframes sw{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* 상세 팝업 */
-#dlg{width:min(1180px,94vw);max-height:90vh;padding:clamp(22px,3.4vw,44px);background:var(--panel);color:var(--fg);border:1px solid var(--red);overflow:auto}
+#dlg{overscroll-behavior:contain;width:min(1180px,94vw);max-height:90vh;padding:clamp(22px,3.4vw,44px);background:var(--panel);color:var(--fg);border:1px solid var(--red);overflow:auto}
 #dlg::backdrop{background:rgba(5,5,6,.82);backdrop-filter:blur(6px)}
 #dlg .x{position:sticky;top:0;float:right;z-index:5;margin:-8px -8px 0 12px;width:40px;height:40px;background:var(--bg);border:1px solid #3A3A3F;font-size:22px;line-height:1;cursor:pointer;transition:.2s}
 #dlg .x:hover{border-color:var(--red);color:var(--red)}
@@ -154,6 +154,9 @@ details.more summary:hover{color:#fff}
 .ovmedia{margin-top:44px}
 .ovmedia>.m{margin-bottom:12px}
 .media iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+/* 영상 위 투명 막: 휠이 iframe에 먹히지 않게 받음. 클릭하면 걷혀서 영상 조작, 커서가 나가면 다시 덮음 */
+.media .shield{position:absolute;inset:0;z-index:1;background:none;border:0;cursor:pointer}.media.live .shield{display:none}
+html:has(#dlg[open]){overflow:hidden}
 .casev{margin-top:22px;max-width:760px}
 
 /* Stages */
@@ -621,7 +624,7 @@ const media=(s)=>s.v&&s.raw?vid(s.v,s.img,s.cap):s.v?`<div class="media"><span c
   :s.img?`<div class="media"><span class="m tagv">${s.cap}</span><img src="${s.img}" alt="${s.t}"></div>`:'';
 const VIEW={
  overview:p=>{const o=p.ov,st=o.stats||[],stat=([n,x,l])=>`<div><b ${typeof n==='number'?`data-n="${n}"`:''}>${typeof n==='number'?0:n}${x?`<small>${x}</small>`:''}</b><span class="m">${l}</span></div>`;
-  const m=o.drive?`<div class="media"><span class="m tagv"><span class="r">▶</span> ${o.driveCap}</span><iframe src="https://drive.google.com/file/d/${o.drive}/preview" title="${p.name} 영상" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`
+  const m=o.drive?`<div class="media"><span class="m tagv"><span class="r">▶</span> ${o.driveCap}</span><iframe src="https://drive.google.com/file/d/${o.drive}/preview" title="${p.name} 영상" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe><button class="shield" aria-label="영상 조작하기"></button></div>`
     :o.video?vid(o.video,o.poster||p.img,o.cap):'';
   const more=o.body.length||o.credit||st.length>3;
   return `<div class="ov${m?'':' solo'}">${m}<div>
@@ -656,7 +659,8 @@ function count(b){const n=+b.dataset.n,t0=performance.now();
   (function f(t){const q=RM?1:Math.min(1,(t-t0)/1000);b.firstChild.textContent=Math.round(n*(1-Math.pow(1-q,3))).toLocaleString();if(q<1)requestAnimationFrame(f)})(t0)}
 
 /* ── 입력 ── */
-$('#proj').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),c=e.target.closest('[data-s]');
+$('#proj').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),c=e.target.closest('[data-s]'),sh=e.target.closest('.shield');
+  if(sh){const m=sh.parentNode;m.classList.add('live');m.addEventListener('mouseleave',()=>m.classList.remove('live'),{once:true});return}
   if(t){tab=t.dataset.t;si=-1;render();
     // 탭이 화면 위에 붙어 있을 때는 새 내용의 처음으로 올려 줌
     if(desk())$('#proj').scrollIntoView({behavior:'instant'});else if($('#tabs').getBoundingClientRect().top<=60)toTop()}
